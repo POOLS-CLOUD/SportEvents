@@ -147,6 +147,7 @@ button{font:inherit;cursor:pointer}
 .plist .nm:active{background:var(--accent-soft)}
 .avisoev{margin-top:10px;border-radius:12px;padding:10px;text-align:center;font-weight:800;font-size:18px;letter-spacing:.04em;border:2px solid #e53935;background:#fdecec;color:#b71c1c}
 .avisoev.standby{border-color:#f59e0b;background:#fff4e0;color:#92400e}
+.avisoev.personalizado{border-color:#3b82f6;background:#eaf2ff;color:#1e3a8a;letter-spacing:0;white-space:pre-line;overflow-wrap:anywhere}
 .avisoev small{display:block;font-size:12px;font-weight:500;letter-spacing:0;margin-top:2px}
 select.icosel{width:64px !important;min-width:64px;flex:none;margin:0;font-size:22px;text-align:center;text-align-last:center;padding:4px 2px}
 #s2.sinpistas > h2, #s2.sinpistas > p.help, #s2.sinpistas .gender, #s2.sinpistas #pNote, #s2.sinpistas #pReord{display:none !important}
@@ -163,6 +164,7 @@ select.icosel{width:64px !important;min-width:64px;flex:none;margin:0;font-size:
 #cloudBox .encbar{height:8px;border-radius:4px;background:#ece6f7;overflow:hidden;margin:3px 0 7px}
 #cloudBox .encbar i{display:block;height:100%;background:#7c3aed}
 .btn.avsus{background:#fdecec;color:#b71c1c;border-color:#e53935;font-weight:800}
+.btn.avper{background:#eaf2ff;color:#1e3a8a;border-color:#3b82f6;font-weight:800}
 .btn.avsb{background:#fff4e0;color:#92400e;border-color:#f59e0b;font-weight:800}
 .btn.sel{outline:3px solid var(--accent);outline-offset:1px}
 .plist .nm .tel{display:inline-block;padding:2px 6px;font-size:15px;line-height:1;text-decoration:none;flex:none}
@@ -242,7 +244,7 @@ input[type=email],input[type=password],input[type=date],input[type=number]{width
 .toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:9px 16px;border-radius:999px;font-size:14px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:9}
 .toast.on{opacity:1}
 </style>
-<script>window.APP_VERSION = "3.86";</script></head>
+<script>window.APP_VERSION = "3.87";</script></head>
 <body>
 <header>
   <div class="toprow"><h1>Sport Events<small style="display:block;font-size:.55em;font-weight:600;opacity:.8;letter-spacing:.04em">MANAGER <span id="appVer" style="opacity:.8"></span></small></h1><button class="langbtn" id="bLang" type="button" aria-label="Idioma / Language"></button><button class="cloudbtn" id="cloudTab" title="Inicio" aria-label="Inicio">🏠</button><button class="reset" id="resetAll" title="Reset" aria-label="Reset">⟲</button></div>

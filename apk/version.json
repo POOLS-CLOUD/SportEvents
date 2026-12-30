@@ -1,14 +1,14 @@
 {
-  "versionCode": 155,
-  "versionName": "3.86",
-  "url": "https://pools-cloud.github.io/SportEvents/apk/SportEventsManager-3.86.apk",
-  "notas": "- Editar evento: botón «Convertir en competición» para los eventos creados sin pistas por error\n- Al convertir, se pueden copiar los ajustes de otra competición (sin tocar título, fecha ni horario)",
+  "versionCode": 156,
+  "versionName": "3.87",
+  "url": "https://pools-cloud.github.io/SportEvents/apk/SportEventsManager-3.87.apk",
+  "notas": "- Aviso del evento: ahora también puedes poner un mensaje personalizado (además de suspendido y stand by)\n- El mensaje sale en la web, en Telegram y en WhatsApp",
   "cambios": [
-    "Editar evento: botón «Convertir en competición» para los eventos creados sin pistas por error",
-    "Al convertir, se pueden copiar los ajustes de otra competición (sin tocar título, fecha ni horario)"
+    "Aviso del evento: ahora también puedes poner un mensaje personalizado (además de suspendido y stand by)",
+    "El mensaje sale en la web, en Telegram y en WhatsApp"
   ],
   "anterior": {
-    "versionName": "3.85",
-    "url": "https://pools-cloud.github.io/SportEvents/apk/SportEventsManager-3.85.apk"
+    "versionName": "3.86",
+    "url": "https://pools-cloud.github.io/SportEvents/apk/SportEventsManager-3.86.apk"
   }
 }

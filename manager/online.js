@@ -142,9 +142,13 @@ function editarEncuesta(p){
     });
   };
 }
-// Aviso del evento en la web: suspendido o en stand by (solo se ven nombre, fecha, club y el cartel)
-const AVISOS_EV = {suspendido: "⚠️ SUSPENDIDO", standby: "⏸️ EN STAND BY"};
-function elegirAvisoEv(actual){
+// Aviso del evento en la web: suspendido, en stand by o con un mensaje del organizador (cambio 80) (solo se ven nombre, fecha, club y el cartel)
+const AVISOS_EV = {suspendido: "⚠️ SUSPENDIDO", standby: "⏸️ EN STAND BY", personalizado: "📢 MENSAJE"};
+const MAX_AVISO = 200;
+// texto del aviso, ya preparado para HTML (el personalizado, con lo que ha escrito el organizador)
+const avisoEvHtml = p => p.aviso === "personalizado" ? "📢 " + esc(p.aviso_texto || "") : AVISOS_EV[p.aviso] || "";
+// devuelve {aviso, aviso_texto}, o undefined si se cancela
+function elegirAvisoEv(actual, texto){
   return new Promise(res => {
     const m = document.createElement("div"); m.className = "modal";
     const op = (v, txt, sub, cls) => `<button class="btn ${cls}${(actual || null) === v ? " sel" : ""}" data-av="${v || ""}" style="width:100%;margin-top:8px;text-align:left">${txt}<small style="display:block;font-weight:400;opacity:.85">${sub}</small></button>`;
@@ -152,12 +156,24 @@ function elegirAvisoEv(actual){
       <p class="help" style="margin:0">Con un aviso, en la web solo se ven el nombre, la fecha, el club y el cartel. Los jugadores y las pistas no se borran.</p>
       ${op("suspendido", "⚠️ SUSPENDIDO", "Cartel rojo de alerta", "avsus")}
       ${op("standby", "⏸️ EVENTO EN STAND BY", "Cartel naranja de pausa", "avsb")}
+      ${op("personalizado", "📢 MENSAJE PERSONALIZADO", "Cartel azul con el texto que escribas", "avper")}
+      <div id="avBox"${actual === "personalizado" ? "" : " hidden"} style="margin-top:8px">
+        <textarea id="avTxt" maxlength="${MAX_AVISO}" style="min-height:76px" placeholder="Ej.: Cambiamos de club, en breve os contamos">${esc(texto || "")}</textarea>
+        <button class="btn primary" id="avOk" style="width:100%;margin-top:6px">Poner este mensaje</button></div>
       ${op(null, "✅ Sin aviso", "El evento se ve con normalidad", "ghost")}
       <button class="btn ghost" id="avNo" style="width:100%;margin-top:12px">Cancelar</button></div>`;
     document.body.appendChild(m);
     const fin = v => { m.remove(); res(v); };
     m.querySelector("#avNo").onclick = () => fin(undefined);
-    m.querySelectorAll("[data-av]").forEach(b => b.onclick = () => fin(b.dataset.av || null));
+    m.querySelectorAll("[data-av]").forEach(b => b.onclick = () => {
+      if (b.dataset.av === "personalizado") { m.querySelector("#avBox").hidden = false; m.querySelector("#avTxt").focus(); return; }
+      fin({aviso: b.dataset.av || null, aviso_texto: null});
+    });
+    m.querySelector("#avOk").onclick = () => {
+      const t = m.querySelector("#avTxt").value.trim();
+      if (!t) { toast("Escribe el mensaje"); m.querySelector("#avTxt").focus(); return; }
+      fin({aviso: "personalizado", aviso_texto: t});
+    };
   });
 }
 // «cada semana · 10:00», «cada 3 días · 18:30», «cada 2 meses · 10:00»
@@ -1842,7 +1858,7 @@ function renderLista(box, soloMios){
         <div class="tt">${esc(x.titulo)}</div>
         <div class="help" style="margin:2px 0 0">🗓️ ${fechaCorta(x.fecha)}${x.horario ? " · " + esc(x.horario) : ""} · ${n}/${x.max_jugadores} apuntados${x.repetir_semanal ? " · 🔁" : ""}</div>
         ${x.oculto ? `<div style="color:#d32f2f;font-weight:800;font-size:12.5px;margin-top:2px">🔒 OCULTO · no sale en la web</div>` : ""}
-        ${x.aviso ? `<div style="color:${x.aviso === "standby" ? "#b45309" : "#d32f2f"};font-weight:800;font-size:12.5px;margin-top:2px">${AVISOS_EV[x.aviso]}</div>` : ""}
+        ${x.aviso ? `<div style="color:${{standby: "#b45309", personalizado: "#1d4ed8"}[x.aviso] || "#d32f2f"};font-weight:800;font-size:12.5px;margin-top:2px;overflow-wrap:anywhere">${avisoEvHtml(x)}</div>` : ""}
         <div style="margin-top:6px"><span class="pill ${est[1]}">${est[0]}</span>${x.sin_pistas ? "" : x.parejas_fijas ? ` <span class="pill">👫 Parejas fijas</span>` : x.tipo_sorteo && MODOS[x.tipo_sorteo] ? ` <span class="pill">${modoHtml(x.tipo_sorteo)}</span>` : ""}</div>
       </div>
       <div style="display:flex;flex-direction:column;gap:6px;flex:none">
@@ -1955,7 +1971,7 @@ function renderCloud(){
       <div class="help" style="margin:2px 0 0">${esc([icoEv(p) + " " + tipoEvTxt(p), p.horario, importeTxt(p.importe)].filter(Boolean).join(" · "))} · código ${esc(p.codigo)}</div>
       ${p.club || p.ubicacion ? `<div class="help" style="margin:2px 0 0">📍 ${esc(p.club || "Ubicación")}${mapsUrl(p) ? ` · <a href="${esc(mapsUrl(p))}" target="_blank" rel="noopener">🗺 Ver en el mapa</a>` : ""}</div>` : ""}
       ${p.sin_pistas ? "" : `<div class="help" style="margin:2px 0 0">${esc(formatoTxt(p))}</div>`}</div>
-      ${p.aviso ? `<div class="avisoev ${p.aviso}">${AVISOS_EV[p.aviso]}<small>En la web solo se ven el nombre, la fecha, el club y este aviso</small></div>` : ""}
+      ${p.aviso ? `<div class="avisoev ${p.aviso}">${avisoEvHtml(p)}<small>En la web solo se ven el nombre, la fecha, el club y este aviso</small></div>` : ""}
       ${p.encuesta_activa && p.encuesta ? `<div class="encres" id="cEncRes"><b>📊 ${esc(p.encuesta.pregunta)}</b><div class="help">Cargando resultados…</div></div>` : ""}
       <div class="stats" style="margin-top:8px">${p.repetir_semanal ? `<span class="pill">🔁 ${esc(reglaTxt(p))}</span>` : ""}${lista.length >= max ? `<span class="pill okp">🟢 Completa</span>` : ""}<span class="pill ${est[1]}">${est[0]}</span>${cloud.sorteado && p.estado !== "sorteada" ? `<span class="pill okp">🎾 Pistas asignadas</span>` : ""}
         ${p.sin_pistas ? `<span class="pill">👥 ${lista.length} inscrito${lista.length === 1 ? "" : "s"} · ${max} plazas</span>` : `<span class="pill">${lista.length} / ${max} jugadores</span>${reservas.length ? `<span class="pill">${reservas.length} en reservas</span>` : ""}
@@ -1973,7 +1989,7 @@ function renderCloud(){
         <button class="btn small ${p.oculto ? "danger" : "ghost"}" id="cOculto" title="Oculto: no sale en la lista de la web; solo entra quien tenga el enlace">🔒 Oculto: ${p.oculto ? "ON" : "OFF"}</button>
         <button class="btn small ghost" id="cAvisoPista"${p.sin_pistas ? " hidden" : ""} title="En la web, avisa de cuántos jugadores faltan para completar la siguiente pista">⏳ Aviso pista incompleta: ${p.aviso_pista ? "ON" : "OFF"}</button>
         <button class="btn small ${p.encuesta_activa ? "encon" : "ghost"} ancho" id="cEncuesta" title="Al apuntarse en la web, cada persona elige una opción (se ve junto a su nombre)">📊 Encuesta: ${p.encuesta_activa ? "ON" : "OFF"}</button>
-        <button class="btn small ${p.aviso ? "danger" : "ghost"} ancho" id="cAvisoEv" title="En la web solo se verán el nombre, la fecha, el club y el cartel">${p.aviso ? `${AVISOS_EV[p.aviso]} · cambiar` : "⚠️ Suspender / poner en stand by"}</button>
+        <button class="btn small ${p.aviso ? "danger" : "ghost"} ancho" id="cAvisoEv" title="En la web solo se verán el nombre, la fecha, el club y el cartel">${p.aviso ? `${AVISOS_EV[p.aviso]} · cambiar` : "⚠️ Suspender / stand by / mensaje"}</button>
       </div>
       <div class="grupo">🔁 Repetición</div>
       <div class="botonera">
@@ -2116,12 +2132,15 @@ function wireCloud(){
   on("cEncuesta", () => editarEncuesta(p));
   if ($("cEncRes")) pintarResultadosEncuesta(p);
   on("cAvisoEv", async () => {
-    const v = await elegirAvisoEv(p.aviso || null); if (v === undefined || v === (p.aviso || null)) return;
+    const v = await elegirAvisoEv(p.aviso || null, p.aviso_texto);
+    if (v === undefined || (v.aviso === (p.aviso || null) && v.aviso_texto === (p.aviso_texto || null))) return;
+    // «aviso_texto» solo se manda si hace falta: suspender sigue funcionando aunque falte el cambio 80
+    const row = v.aviso_texto || p.aviso_texto ? v : {aviso: v.aviso};
     guard(async () => {
-      const r = await cloud.sb.from("pools").update({aviso: v}).eq("id", p.id);
-      if (r.error) throw new Error(/aviso/.test(r.error.message || "") ? "Falta ejecutar cambio_54_aviso_suspendido.sql en Supabase" : cloudError(r.error));
+      const r = await cloud.sb.from("pools").update(row).eq("id", p.id);
+      if (r.error) throw new Error(/aviso/.test(r.error.message || "") ? `Falta ejecutar ${v.aviso_texto ? "cambio_80_aviso_personalizado.sql" : "cambio_54_aviso_suspendido.sql"} en Supabase` : cloudError(r.error));
       await reloadPool(); cloud.pools = cloud.pools.map(x => x.id === p.id ? cloud.pool : x);
-      toast(v ? `${AVISOS_EV[v]}: en la web ya sale el aviso` : "Aviso quitado: el evento vuelve a verse con normalidad");
+      toast(v.aviso ? `${AVISOS_EV[v.aviso]}: en la web ya sale el aviso` : "Aviso quitado: el evento vuelve a verse con normalidad");
     });
   });
   on("cAvisoPista", () => guard(async () => {
